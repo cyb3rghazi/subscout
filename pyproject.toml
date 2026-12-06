@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "subscout"
-version = "1.0.2"
+version = "1.0.3"
 description = "Subdomain recon pipeline: discover, check liveness, analyse IPs and query Shodan from one CLI."
 readme = "README.md"
 license = "MIT"
@@ -32,9 +32,12 @@ shodan = ["shodan>=1.28"]
 dev = ["pytest>=7", "ruff>=0.4"]
 
 # Add once the repo is public:
-# [project.urls]
-# Homepage = "https://github.com/<your-username>/subscout"
-# Issues = "https://github.com/<your-username>/subscout/issues"
+[project.urls]
+Homepage = "https://github.com/cyb3rghazi/subscout"
+Source = "https://github.com/cyb3rghazi/subscout"
+Issues = "https://github.com/cyb3rghazi/subscout/issues"
+Changelog = "https://github.com/cyb3rghazi/subscout/blob/main/CHANGELOG.md"
+
 
 [project.scripts]
 subscout = "subscout.cli:main"

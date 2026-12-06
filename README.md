@@ -58,7 +58,7 @@ subscout scan -d example.com -O out/ -f json              # ...or all at once, a
 ```
 
 Run `subscout <command> -h` for every option. More recipes (piping, monitoring for new subdomains, CI, Docker,
-library use) are in **[docs/workflows.md](docs/workflows.md)**.
+library use) are in **[docs/workflows.md](https://github.com/cyb3rghazi/subscout/blob/main/docs/workflows.md)**.
 
 ### API keys
 
@@ -100,10 +100,10 @@ docs/workflows.md   recipes
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). Security issues: [SECURITY.md](SECURITY.md). History: [CHANGELOG.md](CHANGELOG.md).
+See [CONTRIBUTING.md](https://github.com/cyb3rghazi/subscout/blob/main/CONTRIBUTING.md). Security issues: [SECURITY.md](https://github.com/cyb3rghazi/subscout/blob/main/SECURITY.md). History: [https://github.com/cyb3rghazi/subscout/blob/main/CHANGELOG.md](CHANGELOG.md).
 
 ## Author
 
 Created and maintained by **Waqas Ikram**.
 
-Licensed under the [MIT License](LICENSE).
+Licensed under the [MIT License](https://github.com/cyb3rghazi/subscout/blob/main/LICENSE).
