@@ -1,3 +1,3 @@
 """subscout - subdomain enumeration, liveness checking, IP analysis and Shodan lookup."""
 
-__version__ = "1.0.1"
+__version__ = "1.0.2"

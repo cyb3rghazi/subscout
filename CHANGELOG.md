@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.2
+- Lint fixes; releases now run tests before publishing.
+
 ## 1.0.1
 - Require Python 3.10+ (3.9 is end-of-life and no longer available on GitHub's runners).
 - CI: updated actions; releases now run lint and tests before publishing.

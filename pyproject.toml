@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "subscout"
-version = "1.0.1"
+version = "1.0.2"
 description = "Subdomain recon pipeline: discover, check liveness, analyse IPs and query Shodan from one CLI."
 readme = "README.md"
 license = "MIT"
