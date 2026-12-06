@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.3
+- Fixed README links on PyPI; added project links.
+
 ## 1.0.2
 - Lint fixes; releases now run tests before publishing.
 
