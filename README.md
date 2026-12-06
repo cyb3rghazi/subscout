@@ -1,126 +1,109 @@
-<h1>Subdomain Enumerator – Team Intruders</h1>
+# subscout
 
-A modular Python-based tool for discovering hidden subdomains, checking which ones are live, and extracting their IP addresses (public or private).  
-Developed as part of Internship Task 2 by <b>Team Intruders</b>.
+**Subdomain recon in one pipeline:** discover → check what's live → analyse IPs → look up exposure on Shodan.
+Use it as a single command, as individual steps, or as a Python library. Output is CSV or JSON, so it slots into
+`jq`, `httpx`, cron jobs and CI.
 
----
+> **Use responsibly.** subscout actively probes DNS and HTTP. Only scan domains you own or are authorised to test.
 
-<h2>Features</h2>
+```console
+$ subscout scan -d example.com -O out/
+[*] Brute-forcing 1000 names against example.com...
+[+] www.example.com        93.184.216.34   [brute,certspotter]
+[+] api.example.com        93.184.216.35   [certspotter]
+[*] Checking 2 subdomain(s) for liveness...
+[✔] 2 live subdomain(s) saved to out/live_subdomains.txt
+[✔] IP results saved to out/ip_results.csv
+```
 
-- <b>Brute-force subdomain discovery</b> with wordlist support (multithreaded)  
-- <b>API-based enumeration</b>:  
-- CertSpotter (no API key required)  
-- VirusTotal (requires API key)  
-- <b>Combined mode</b> – run Brute-force + CertSpotter together  
-- <b>Multithreading</b> with configurable thread count (`--threads`)  
-- <b>Colored output</b>:  
-- Green → Valid subdomains with IPs  
-- Red → Dead/unresolved subdomains (verbose mode only)  
-- <b>Verbose mode (-v)</b> to show failed attempts  
-- <b>Timeout handling</b> (default 3s per DNS/HTTP request)  
-- <b>Progress bar</b> for brute-force enumeration (via tqdm)  
-- <b>Live subdomain filtering</b> (Part 3)  
-- <b>IP extraction & classification</b> (Part 4):  
-- Detects <b>Private</b> vs <b>Public</b> IPs  
-- Identifies origin IP of each subdomain  
-- Shows which subdomains share the same IP (shared origin)  
-- <b>Results export</b>:  
-- CSV (`Subdomain,IP`) for brute-force/combined  
-- TXT for API results  
-- TXT for live subdomains  
-- CSV with `Subdomain,IP,Type,Shared_With` for Part 4  
-- <b>ASCII banner branding</b> with pyfiglet  
+## Why subscout
 
----
+- **Multiple sources, merged** – wordlist brute-force, CertSpotter (no key), VirusTotal; results de-duplicated, each tagged with the source(s) that found it.
+- **Accurate** – wildcard-DNS detection removes catch-all noise; CertSpotter results are matched on real domain boundaries.
+- **Pipeline-friendly** – `-i -` / `-o -` for stdin/stdout, `csv`/`json`/`jsonl` output (all readable back as input), status output on stderr, documented exit codes.
+- **Useful analysis** – live check, Public/Private IP classification (IPv4 + IPv6), shared-origin detection, Shodan ports & CVEs.
+- **Easy to run anywhere** – `pip`, Docker, GitHub Actions; Python 3.9+; works offline-tested.
 
-<h2>Installation</h2>
+## Install
 
-<h3>Requirements</h3>
+```bash
+pip install subscout            # core
+pip install "subscout[shodan]"  # + Shodan support
+# or from source
+pip install .
+```
 
-- Python 3.x  
+Docker: `docker build -t subscout . && docker run --rm -v "$PWD:/data" subscout scan -d example.com`
 
-<h3>Install dependencies:</h3>
+## Usage
 
+```text
+subscout enum     discover subdomains
+subscout live     keep only subdomains that answer over HTTP/HTTPS
+subscout resolve  resolve IPs, classify them, find shared origins
+subscout shodan   look up public IPs on Shodan
+subscout scan     run the full pipeline
+```
 
-pip install requests tqdm colorama pyfiglet
-<h2>Usage</h2> <h3>🔹 Subdomain Enumeration (Part 1 & 2)</h3>
+```bash
+subscout enum -d example.com                              # brute-force + CertSpotter (default)
+subscout enum -d example.com -m all -k "$VT_API_KEY"      # + VirusTotal
+subscout enum -d example.com -m brute -w words.txt -t 50  # custom wordlist, 50 threads
 
-Brute-force enumeration:
-	python subdomain_enum.py -d example.com -m brute
-	
-Custom wordlist & output file:
-	python subdomain_enum.py -d example.com -m brute -w wordlist.txt -o results.csv
+subscout live    -i output/results.csv                    # step by step...
+subscout resolve -i output/live_subdomains.txt
+subscout shodan  -i output/ip_results.csv
 
+subscout scan -d example.com -O out/ -f json              # ...or all at once, as JSON
+```
 
+Run `subscout <command> -h` for every option. More recipes (piping, monitoring for new subdomains, CI, Docker,
+library use) are in **[docs/workflows.md](docs/workflows.md)**.
 
-CertSpotter (API, no key needed):
-	python subdomain_enum.py -d example.com -m certspotter
+### API keys
 
-VirusTotal (API, requires key):
-	python subdomain_enum.py -d example.com -m virustotal -k <your_api_key>
+Set environment variables rather than passing `-k`, so keys stay out of shell history:
 
-Run both (Brute-force + CertSpotter):
-	python subdomain_enum.py -d example.com -m both
+| Service    | Variable         |
+|------------|------------------|
+| VirusTotal | `VT_API_KEY`     |
+| Shodan     | `SHODAN_API_KEY` |
 
-<h3>🔹 Live Subdomain Identification (Part 3)</h3>
+### Output
 
-Check which subdomains are live:
-	python livecheck.py -i output/results.csv -o output/live_subdomains.txt
+Default location is `output/`. Choose a format with `-f csv|json|jsonl` (or by `-o` extension); `-o -` writes to stdout.
 
-Verbose mode (show reasons for dead subdomains):
-	python livecheck.py -i output/results.csv -v
+| Step      | File                  | Fields                                                    |
+|-----------|-----------------------|-----------------------------------------------------------|
+| `enum`    | `results.<fmt>`       | `subdomain`, `ip`, `sources`                              |
+| `live`    | `live_subdomains.txt` | one subdomain per line (`.json`/`.jsonl` with `-f`)       |
+| `resolve` | `ip_results.<fmt>`    | `subdomain`, `ip`, `type` (Public/Private), `shared_with` |
+| `shodan`  | `shodan_results.<fmt>`| `ip`, `open_ports`, `cves`                                |
 
-<h3>🔹 IP Extraction & Classification (Part 4)</h3>
+In CSV, multi-value fields are `;`-separated; in JSON they are real arrays.
 
-Extract IPs, classify them, and find shared IPs:
-	python ipextractor.py -i output/live_subdomains.txt -o output/ip_results.csv
+## Project layout
 
-<h2>Output</h2> <h3>Enumeration results (CSV):</h3>
-Subdomain,IP
-www.example.com,93.184.216.34
-mail.example.com,93.184.216.35
+```text
+src/subscout/
+  cli.py            commands and argument parsing
+  engine.py         runs sources and merges results
+  sources/          brute · certspotter · virustotal   (add new sources here)
+  livecheck.py      HTTP/HTTPS liveness
+  ipinfo.py         IP classification, shared-origin analysis
+  shodan_lookup.py  Shodan integration
+  dns.py · fileio.py · models.py · ui.py
+  data/             bundled top-1000 wordlist
+tests/              offline unit tests (DNS and HTTP mocked)
+docs/workflows.md   recipes
+```
 
-<h3>API results (TXT):</h3>
-Subdomain
-www.example.com
-mail.example.com
+## Contributing
 
- <h3>Live subdomains (TXT):</h3>
- www.example.com
-mail.example.com
+See [CONTRIBUTING.md](CONTRIBUTING.md). Security issues: [SECURITY.md](SECURITY.md). History: [CHANGELOG.md](CHANGELOG.md).
 
-<h3>IP extraction results (CSV):</h3>
-Subdomain,IP,Type,Shared_With
-www.example.com,93.184.216.34,Public,mail.example.com
-mail.example.com,93.184.216.34,Public,www.example.com
-internal.example.com,192.168.1.10,Private,
+## Author
 
-<h2>Authors – Team Intruders</h2>
+Created and maintained by **Waqas Ikram**.
 
-Threem Amna (Team Lead)
-
-Waqas Ikram (Me)
-
-Azhar Ahmad
-
-Muhamad Arfa
-
-Khansa Kaushaf
-
-Asees Shah
-
-Ammad Hassan
-
-Hamid Iqbal
-
-<h2>Notes</h2>
-
-Default wordlist: wordlist/top1000subdomains.txt
-
-Default output file: output/results.csv
-
-Default threads: 20
-
-Increase threads (--threads 50) cautiously depending on system performance
-
-IP extraction helps identify shared infrastructure and private vs public IPs
+Licensed under the [MIT License](LICENSE).

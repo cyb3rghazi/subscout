@@ -1,0 +1,58 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "subscout"
+version = "1.0.0"
+description = "Subdomain recon pipeline: discover, check liveness, analyse IPs and query Shodan from one CLI."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Waqas Ikram" }]
+requires-python = ">=3.9"
+keywords = ["subdomain", "enumeration", "recon", "osint", "security", "dns", "shodan", "bug-bounty"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Environment :: Console",
+    "Intended Audience :: Information Technology",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Security",
+    "Topic :: Internet :: Name Service (DNS)",
+]
+dependencies = ["requests>=2.28", "tqdm>=4.60", "colorama>=0.4", "pyfiglet>=0.8"]
+
+[project.optional-dependencies]
+shodan = ["shodan>=1.28"]
+dev = ["pytest>=7", "ruff>=0.4"]
+
+# Add once the repo is public:
+# [project.urls]
+# Homepage = "https://github.com/<your-username>/subscout"
+# Issues = "https://github.com/<your-username>/subscout/issues"
+
+[project.scripts]
+subscout = "subscout.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+subscout = ["data/*.txt", "py.typed"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 110
+src = ["src"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+ignore = ["E501"]
