@@ -129,7 +129,7 @@ def write_table(header: Sequence[str], rows: Iterable[Sequence[object]], path: s
 
     def as_obj(row: Sequence[object]) -> dict[str, object]:
         obj: dict[str, object] = {}
-        for k, v in zip(keys, row):
+        for k, v in zip(keys, row, strict=True):
             obj[k] = [x for x in str(v).split(";") if x] if k in lists else v
         return obj
 

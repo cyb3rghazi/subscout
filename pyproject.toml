@@ -4,13 +4,13 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "subscout"
-version = "1.0.0"
+version = "1.0.1"
 description = "Subdomain recon pipeline: discover, check liveness, analyse IPs and query Shodan from one CLI."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "Waqas Ikram" }]
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 keywords = ["subdomain", "enumeration", "recon", "osint", "security", "dns", "shodan", "bug-bounty"]
 classifiers = [
     "Development Status :: 5 - Production/Stable",
@@ -18,7 +18,6 @@ classifiers = [
     "Intended Audience :: Information Technology",
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.9",
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",

@@ -36,5 +36,5 @@ def filter_live(subdomains: list[str], threads: int = 20, timeout: float = 3,
     """Return the subset of *subdomains* that are live, in input order."""
     with requests.Session() as session, ThreadPoolExecutor(max_workers=threads) as pool:
         flags = pool.map(lambda s: check_live(s, timeout, verbose, session) is not None, subdomains)
-        return [s for s, ok in zip(subdomains, tqdm(flags, total=len(subdomains), desc="Checking",
-                                                    unit="host")) if ok]
+        progress = tqdm(flags, total=len(subdomains), desc="Checking", unit="host")
+        return [s for s, ok in zip(subdomains, progress, strict=True) if ok]

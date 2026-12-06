@@ -22,7 +22,7 @@ $ subscout scan -d example.com -O out/
 - **Accurate** – wildcard-DNS detection removes catch-all noise; CertSpotter results are matched on real domain boundaries.
 - **Pipeline-friendly** – `-i -` / `-o -` for stdin/stdout, `csv`/`json`/`jsonl` output (all readable back as input), status output on stderr, documented exit codes.
 - **Useful analysis** – live check, Public/Private IP classification (IPv4 + IPv6), shared-origin detection, Shodan ports & CVEs.
-- **Easy to run anywhere** – `pip`, Docker, GitHub Actions; Python 3.9+; works offline-tested.
+- **Easy to run anywhere** – `pip`, Docker, GitHub Actions; Python 3.10+; works offline-tested.
 
 ## Install
 

@@ -27,7 +27,8 @@ def _resolve_missing(findings: list[Finding], threads: int) -> None:
         return
     ui.info(f"Resolving {len(pending)} subdomain(s) found via passive sources...")
     with ThreadPoolExecutor(max_workers=threads) as pool:
-        for f, ip in zip(pending, pool.map(lambda x: dns.resolve(x.subdomain), pending)):
+        for f, ip in zip(pending, pool.map(lambda x: dns.resolve(x.subdomain), pending),
+                          strict=True):
             f.ip = ip or ""
 
 
