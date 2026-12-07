@@ -9,7 +9,7 @@ description = "Subdomain recon pipeline: discover, check liveness, analyse IPs a
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
-authors = [{ name = "Waqas Ikram" }]
+authors = [{ name = "Cyb3rGhazi" }]
 requires-python = ">=3.10"
 keywords = ["subdomain", "enumeration", "recon", "osint", "security", "dns", "shodan", "bug-bounty"]
 classifiers = [

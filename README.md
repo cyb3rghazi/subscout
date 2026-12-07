@@ -104,6 +104,6 @@ See [CONTRIBUTING.md](https://github.com/cyb3rghazi/subscout/blob/main/CONTRIBUT
 
 ## Author
 
-Created and maintained by **Waqas Ikram**.
+Created and maintained by **Cyb3rGhazi**.
 
 Licensed under the [MIT License](https://github.com/cyb3rghazi/subscout/blob/main/LICENSE).
