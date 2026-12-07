@@ -69,6 +69,8 @@ Set environment variables rather than passing `-k`, so keys stay out of shell hi
 | VirusTotal | `VT_API_KEY`     |
 | Shodan     | `SHODAN_API_KEY` |
 
+If both `-k` and the environment variable are set, `-k` takes precedence. With `-m virustotal` and no key the command exits with an error; with `-m all` VirusTotal is skipped with a warning.
+
 ### Output
 
 Default location is `output/`. Choose a format with `-f csv|json|jsonl` (or by `-o` extension); `-o -` writes to stdout.
@@ -81,6 +83,12 @@ Default location is `output/`. Choose a format with `-f csv|json|jsonl` (or by `
 | `shodan`  | `shodan_results.<fmt>`| `ip`, `open_ports`, `cves`                                |
 
 In CSV, multi-value fields are `;`-separated; in JSON they are real arrays.
+
+## Limitations
+- DNS resolution has no per-query timeout; use fewer threads (`-t`) on unreliable networks.
+- There is no built-in rate limiting or retry; CertSpotter's unauthenticated limit may stop a run (reported as an error).
+- Wildcard detection uses a single probe and may miss partial wildcards.
+
 
 ## Project layout
 
@@ -98,9 +106,10 @@ tests/              offline unit tests (DNS and HTTP mocked)
 docs/workflows.md   recipes
 ```
 
+
 ## Contributing
 
-See [CONTRIBUTING.md](https://github.com/cyb3rghazi/subscout/blob/main/CONTRIBUTING.md). Security issues: [SECURITY.md](https://github.com/cyb3rghazi/subscout/blob/main/SECURITY.md). History: [https://github.com/cyb3rghazi/subscout/blob/main/CHANGELOG.md](CHANGELOG.md).
+See [CONTRIBUTING.md](https://github.com/cyb3rghazi/subscout/blob/main/CONTRIBUTING.md). Security issues: [SECURITY.md](https://github.com/cyb3rghazi/subscout/blob/main/SECURITY.md). History: [CHANGELOG.md](https://github.com/cyb3rghazi/subscout/blob/main/CHANGELOG.md).
 
 ## Author
 
